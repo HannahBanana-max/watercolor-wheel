@@ -81,7 +81,7 @@ body {
 }
 
 .tab-bar-item.active {
-  color: var(--accent-forest);
+  color: var(--accent-violet);
 }
 
 .header {
@@ -145,8 +145,8 @@ body {
 }
 
 .segmented-option.active {
-  background: var(--accent-forest);
-  color: #ffffff;
+  background: var(--accent-future-green);
+  color: var(--ink-900);
 }
 
 .wheel-card {

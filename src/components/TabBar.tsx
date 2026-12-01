@@ -8,14 +8,14 @@ type Props = {
 function WheelIcon({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="9" stroke={active ? "#257a43" : "#5c5345"} strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="3" fill={active ? "#257a43" : "#5c5345"} />
+      <circle cx="12" cy="12" r="9" stroke={active ? "#8455ea" : "#5c5345"} strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="3" fill={active ? "#8455ea" : "#5c5345"} />
     </svg>
   );
 }
 
 function PalettesIcon({ active }: { active: boolean }) {
-  const color = active ? "#257a43" : "#5c5345";
+  const color = active ? "#8455ea" : "#5c5345";
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke={color} strokeWidth="1.8" />
