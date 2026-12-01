@@ -33,17 +33,19 @@ export function TabBar({ active, onChange }: Props) {
         type="button"
         className={`tab-bar-item${active === "wheel" ? " active" : ""}`}
         onClick={() => onChange("wheel")}
+        aria-label="Roue"
+        aria-current={active === "wheel" ? "page" : undefined}
       >
         <WheelIcon active={active === "wheel"} />
-        <span>Roue</span>
       </button>
       <button
         type="button"
         className={`tab-bar-item${active === "palettes" ? " active" : ""}`}
         onClick={() => onChange("palettes")}
+        aria-label="Palettes"
+        aria-current={active === "palettes" ? "page" : undefined}
       >
         <PalettesIcon active={active === "palettes"} />
-        <span>Palettes</span>
       </button>
     </nav>
   );

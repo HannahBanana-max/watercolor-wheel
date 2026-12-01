@@ -44,7 +44,7 @@ body {
 }
 
 .screen {
-  padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
+  padding: 20px 16px calc(100px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -54,33 +54,41 @@ body {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
-  max-width: 480px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
   margin: 0 auto;
+  width: fit-content;
   display: flex;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  border-top: 1px solid var(--hairline-200);
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+  z-index: 20;
 }
 
 .tab-bar-item {
-  flex: 1;
+  width: 52px;
+  height: 52px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
   border: none;
   background: transparent;
-  padding: 4px 0;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   color: var(--ink-500);
-  font-family: var(--font-display);
-  font-size: 0.68rem;
-  font-weight: 700;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.tab-bar-item:active {
+  transform: scale(0.94);
 }
 
 .tab-bar-item.active {
+  background: rgba(132, 85, 234, 0.18);
   color: var(--accent-violet);
 }
 
@@ -176,7 +184,7 @@ body {
 
 .sliders-card input[type="range"] {
   width: 100%;
-  accent-color: var(--accent-forest);
+  accent-color: var(--accent-sky);
 }
 
 .palette-row {
