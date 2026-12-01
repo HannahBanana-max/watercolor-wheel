@@ -16,8 +16,6 @@ export function normalizeHue(h: number): number {
   return ((h % 360) + 360) % 360;
 }
 
-export type WheelType = "ryb" | "rgb";
-
 // Approximate mapping from a traditional painter's RYB hue angle to the
 // RGB/HSL hue that renders it, so primaries (red/yellow/blue) and
 // secondaries (orange/green/violet) land at the positions artists expect
@@ -46,11 +44,9 @@ function rybHueToRgbHue(rybHue: number): number {
   return h;
 }
 
-// Converts a hue on the selected wheel (RYB painter's wheel, or plain
-// RGB/light wheel) to a displayable hex color.
-export function wheelHueToHex(hue: number, s: number, l: number, wheelType: WheelType): string {
-  const rgbHue = wheelType === "ryb" ? rybHueToRgbHue(hue) : normalizeHue(hue);
-  return hslToHex({ h: rgbHue, s, l });
+// Converts a hue on the traditional painter's (RYB) wheel to a displayable hex color.
+export function rybToHex(hue: number, s: number, l: number): string {
+  return hslToHex({ h: rybHueToRgbHue(hue), s, l });
 }
 
 export type Harmony = { label: string; hue: number };
@@ -120,13 +116,13 @@ export function mixRatioLabel(ratio: number): string {
   return `${fromPct}% / ${toPct}%`;
 }
 
-// A fully random, independent color in a range that stays visually pleasant
-// (avoids near-black/near-white and washed-out gray tones).
+// A random color on the painter's (RYB) wheel, in a range that stays
+// visually pleasant (avoids near-black/near-white and washed-out grays).
 export function randomHex(): string {
   const h = Math.random() * 360;
   const s = 0.45 + Math.random() * 0.4;
   const l = 0.38 + Math.random() * 0.34;
-  return hslToHex({ h, s, l });
+  return rybToHex(h, s, l);
 }
 
 // Picks black or white text for readable contrast against a given hex

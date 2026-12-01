@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { normalizeHue, wheelHueToHex, type WheelType } from "../lib/color";
+import { normalizeHue, rybToHex } from "../lib/color";
 
 type Marker = { hue: number; isBase?: boolean };
 
@@ -7,7 +7,6 @@ type Props = {
   hue: number;
   saturation: number;
   lightness: number;
-  wheelType: WheelType;
   markers: Marker[];
   onHueChange: (hue: number) => void;
 };
@@ -16,7 +15,7 @@ const SIZE = 280;
 const CENTER = SIZE / 2;
 const RADIUS = SIZE / 2 - 4;
 
-export function ColorWheel({ hue, saturation, lightness, wheelType, markers, onHueChange }: Props) {
+export function ColorWheel({ hue, saturation, lightness, markers, onHueChange }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
 
@@ -67,7 +66,7 @@ export function ColorWheel({ hue, saturation, lightness, wheelType, markers, onH
       <path
         key={i}
         d={`M ${CENTER} ${CENTER} L ${x0} ${y0} A ${RADIUS} ${RADIUS} 0 0 1 ${x1} ${y1} Z`}
-        fill={wheelHueToHex(segHue, 0.75, 0.55, wheelType)}
+        fill={rybToHex(segHue, 0.75, 0.55)}
       />
     );
   }
@@ -95,7 +94,7 @@ export function ColorWheel({ hue, saturation, lightness, wheelType, markers, onH
         cx={CENTER}
         cy={CENTER}
         r={RADIUS * 0.4}
-        fill={wheelHueToHex(hue, saturation, lightness, wheelType)}
+        fill={rybToHex(hue, saturation, lightness)}
         stroke="#fff"
         strokeWidth={3}
       />
