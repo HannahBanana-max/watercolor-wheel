@@ -16,7 +16,6 @@ export function WheelScreen() {
   const [lightness, setLightness] = useState(0.5);
   const [harmonyType, setHarmonyType] = useState<HarmonyType>("complementary");
 
-  const baseHex = rybToHex(hue, saturation, lightness);
   const harmonyColors = getHarmonyColors(hue, harmonyType);
   const markers = harmonyColors.map((h) => ({ hue: h.hue, isBase: h.label === "Base" }));
 
@@ -40,8 +39,21 @@ export function WheelScreen() {
           markers={markers}
           onHueChange={setHue}
         />
-        <div className="hex-readout" style={{ background: baseHex }}>
-          <span>{nearestColorName(baseHex)}</span>
+      </section>
+
+      <section className="palette-card">
+        <h2>Palette de la roue</h2>
+        <div className="palette-row">
+          {harmonyColors.map((h) => {
+            const hex = rybToHex(h.hue, saturation, lightness);
+            return (
+              <div key={h.label} className="palette-item">
+                <div className="palette-swatch" style={{ background: hex }} />
+                <span className="palette-name">{h.label}</span>
+                <span className="palette-hex">{nearestColorName(hex)}</span>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -66,22 +78,6 @@ export function WheelScreen() {
             onChange={(e) => setLightness(Number(e.target.value) / 100)}
           />
         </label>
-      </section>
-
-      <section className="palette-card">
-        <h2>Palette de la roue</h2>
-        <div className="palette-row">
-          {harmonyColors.map((h) => {
-            const hex = rybToHex(h.hue, saturation, lightness);
-            return (
-              <div key={h.label} className="palette-item">
-                <div className="palette-swatch" style={{ background: hex }} />
-                <span className="palette-name">{h.label}</span>
-                <span className="palette-hex">{nearestColorName(hex)}</span>
-              </div>
-            );
-          })}
-        </div>
       </section>
     </div>
   );
