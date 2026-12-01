@@ -119,3 +119,22 @@ export function mixRatioLabel(ratio: number): string {
   if (toPct >= 95) return "quasiment pur";
   return `${fromPct}% / ${toPct}%`;
 }
+
+// A fully random, independent color in a range that stays visually pleasant
+// (avoids near-black/near-white and washed-out gray tones).
+export function randomHex(): string {
+  const h = Math.random() * 360;
+  const s = 0.45 + Math.random() * 0.4;
+  const l = 0.38 + Math.random() * 0.34;
+  return hslToHex({ h, s, l });
+}
+
+// Picks black or white text for readable contrast against a given hex
+// background, using the standard relative-luminance threshold.
+export function readableTextColor(hex: string): "#000000" | "#ffffff" {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luminance > 0.6 ? "#000000" : "#ffffff";
+}

@@ -23,10 +23,47 @@ body {
 .app {
   max-width: 480px;
   margin: 0 auto;
-  padding: 20px 16px 48px;
+  min-height: 100svh;
+}
+
+.screen {
+  padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--ios-border);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+
+.tab-bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--ios-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.tab-bar-item.active {
+  color: var(--ios-blue);
 }
 
 .header {
@@ -204,4 +241,59 @@ body {
 
 .mix-card p {
   margin: 0;
+}
+
+.generate-button {
+  border: none;
+  background: var(--ios-blue);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 14px;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+}
+
+.generate-button:active {
+  opacity: 0.85;
+}
+
+.palette-strip {
+  display: flex;
+  border-radius: 18px;
+  overflow: hidden;
+  height: 55vh;
+  min-height: 320px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 8px rgba(0, 0, 0, 0.03);
+}
+
+.palette-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4px 14px;
+  transition: background-color 0.15s ease;
+}
+
+.lock-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+}
+
+.hex-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 2px;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
 }
