@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'Roue Chromatique',
         short_name: 'Roue Chromatique',
         description: "Aide au mélange de couleurs pour l'aquarelle",
-        theme_color: '#faf8f4',
-        background_color: '#faf8f4',
+        theme_color: '#f4c9e3',
+        background_color: '#f4c9e3',
         display: 'standalone',
         start_url: '/',
         icons: [
