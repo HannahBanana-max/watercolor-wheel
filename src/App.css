@@ -1,7 +1,11 @@
 :root {
-  --paper: #faf8f4;
-  --ink: #2b2b2b;
-  --muted: #8a8378;
+  --ios-bg: #f2f2f7;
+  --card-bg: #ffffff;
+  --ios-blue: #007aff;
+  --ios-text: #1c1c1e;
+  --ios-muted: #8e8e93;
+  --ios-border: rgba(60, 60, 67, 0.12);
+  --ios-segment-bg: #e5e5ea;
   color-scheme: light;
 }
 
@@ -11,33 +15,84 @@
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ios-bg);
+  color: var(--ios-text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
 }
 
 .app {
   max-width: 480px;
   margin: 0 auto;
-  padding: 24px 20px 48px;
+  padding: 20px 16px 48px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 16px;
+}
+
+.header {
+  padding: 4px 4px 4px;
 }
 
 .header h1 {
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 600;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.3px;
 }
 
 .subtitle {
   margin: 2px 0 0;
-  color: var(--muted);
+  color: var(--ios-muted);
   font-size: 0.9rem;
 }
 
-.wheel-section {
+.control-card,
+.wheel-card,
+.sliders-card,
+.palette-card,
+.mix-card {
+  background: var(--card-bg);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 8px rgba(0, 0, 0, 0.03);
+}
+
+.control-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ios-muted);
+  margin-bottom: 8px;
+}
+
+.segmented {
+  display: flex;
+  background: var(--ios-segment-bg);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.segmented-option {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 7px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ios-text);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.segmented-option.active {
+  background: #ffffff;
+  color: var(--ios-blue);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.wheel-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,43 +108,73 @@ body {
 }
 
 .hex-readout span {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.78);
   padding: 2px 8px;
   border-radius: 6px;
+  color: var(--ios-text);
 }
 
-.sliders {
+.sliders-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.sliders label {
+.sliders-card label {
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.sliders input[type="range"] {
-  width: 100%;
-  accent-color: #c97b5a;
-}
-
-.mix-card,
-.harmonies {
-  background: #fff;
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 10px rgba(0, 0, 0, 0.04);
-}
-
-.mix-card h2,
-.harmonies h2 {
-  margin: 0 0 10px;
-  font-size: 1rem;
   font-weight: 600;
+  color: var(--ios-muted);
+}
+
+.sliders-card input[type="range"] {
+  width: 100%;
+  accent-color: var(--ios-blue);
+}
+
+.palette-card h2,
+.mix-card h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.palette-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.palette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 76px;
+}
+
+.palette-swatch {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.palette-name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ios-text);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.palette-hex {
+  font-size: 0.68rem;
+  color: var(--ios-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .mix-bar {
@@ -107,39 +192,16 @@ body {
 
 .mix-chip {
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--ios-muted);
   white-space: nowrap;
 }
 
 .mix-ratio {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--ios-muted);
 }
 
-.harmony-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.harmony-swatch {
-  aspect-ratio: 1;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  display: flex;
-  align-items: flex-end;
-  padding: 8px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.harmony-swatch span {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.55);
-  background: rgba(255, 255, 255, 0.6);
-  padding: 2px 6px;
-  border-radius: 6px;
-  line-height: 1.2;
+.mix-card p {
+  margin: 0;
 }

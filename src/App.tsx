@@ -1,15 +1,37 @@
 import { useState } from "react";
 import { ColorWheel } from "./components/ColorWheel";
-import { getHarmonies, getMixSuggestion, hslToHex, mixRatioLabel } from "./lib/color";
+import { SegmentedControl } from "./components/SegmentedControl";
+import {
+  getHarmonyColors,
+  getMixSuggestion,
+  mixRatioLabel,
+  wheelHueToHex,
+  type HarmonyType,
+  type WheelType,
+} from "./lib/color";
 import "./App.css";
+
+const WHEEL_OPTIONS: { value: WheelType; label: string }[] = [
+  { value: "ryb", label: "Aquarelle" },
+  { value: "rgb", label: "Écran" },
+];
+
+const HARMONY_OPTIONS: { value: HarmonyType; label: string }[] = [
+  { value: "complementary", label: "Complémentaire" },
+  { value: "analogous", label: "Analogue" },
+  { value: "triadic", label: "Triadique" },
+];
 
 function App() {
   const [hue, setHue] = useState(10);
   const [saturation, setSaturation] = useState(0.7);
   const [lightness, setLightness] = useState(0.5);
+  const [wheelType, setWheelType] = useState<WheelType>("ryb");
+  const [harmonyType, setHarmonyType] = useState<HarmonyType>("complementary");
 
-  const baseHex = hslToHex({ h: hue, s: saturation, l: lightness });
-  const harmonies = getHarmonies(hue);
+  const baseHex = wheelHueToHex(hue, saturation, lightness, wheelType);
+  const harmonyColors = getHarmonyColors(hue, harmonyType);
+  const markers = harmonyColors.map((h) => ({ hue: h.hue, isBase: h.label === "Base" }));
   const mix = getMixSuggestion(hue);
 
   return (
@@ -19,14 +41,31 @@ function App() {
         <p className="subtitle">Aide au mélange pour l'aquarelle</p>
       </header>
 
-      <section className="wheel-section">
-        <ColorWheel hue={hue} saturation={saturation} lightness={lightness} onHueChange={setHue} />
+      <section className="control-card">
+        <span className="control-label">Modèle de couleur</span>
+        <SegmentedControl options={WHEEL_OPTIONS} value={wheelType} onChange={setWheelType} />
+      </section>
+
+      <section className="control-card">
+        <span className="control-label">Harmonie</span>
+        <SegmentedControl options={HARMONY_OPTIONS} value={harmonyType} onChange={setHarmonyType} />
+      </section>
+
+      <section className="wheel-card">
+        <ColorWheel
+          hue={hue}
+          saturation={saturation}
+          lightness={lightness}
+          wheelType={wheelType}
+          markers={markers}
+          onHueChange={setHue}
+        />
         <div className="hex-readout" style={{ background: baseHex }}>
           <span>{baseHex}</span>
         </div>
       </section>
 
-      <section className="sliders">
+      <section className="sliders-card">
         <label>
           Saturation
           <input
@@ -49,38 +88,41 @@ function App() {
         </label>
       </section>
 
-      <section className="mix-card">
-        <h2>Suggestion de mélange</h2>
-        <p>
-          Mélange <strong>{mix.from.name}</strong> + <strong>{mix.to.name}</strong>
-        </p>
-        <div className="mix-bar">
-          <div className="mix-chip" style={{ background: "transparent" }}>
-            {mix.from.name}
-          </div>
-          <div className="mix-gradient" style={{ background: `linear-gradient(90deg, ${hslToHex({ h: mix.from.hue, s: 0.75, l: 0.55 })}, ${hslToHex({ h: mix.to.hue, s: 0.75, l: 0.55 })})` }} />
-          <div className="mix-chip" style={{ background: "transparent" }}>
-            {mix.to.name}
-          </div>
+      <section className="palette-card">
+        <h2>Palette actuelle</h2>
+        <div className="palette-row">
+          {harmonyColors.map((h) => {
+            const hex = wheelHueToHex(h.hue, saturation, lightness, wheelType);
+            return (
+              <div key={h.label} className="palette-item">
+                <div className="palette-swatch" style={{ background: hex }} />
+                <span className="palette-name">{h.label}</span>
+                <span className="palette-hex">{hex}</span>
+              </div>
+            );
+          })}
         </div>
-        <p className="mix-ratio">Proportions approx. : {mixRatioLabel(mix.ratio)}</p>
       </section>
 
-      <section className="harmonies">
-        <h2>Harmonies</h2>
-        <div className="harmony-grid">
-          {harmonies.map((h) => (
-            <button
-              key={h.label}
-              className="harmony-swatch"
-              onClick={() => setHue(h.hue)}
-              style={{ background: hslToHex({ h: h.hue, s: saturation, l: lightness }) }}
-            >
-              <span>{h.label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+      {wheelType === "ryb" && (
+        <section className="mix-card">
+          <h2>Suggestion de mélange</h2>
+          <p>
+            Mélange <strong>{mix.from.name}</strong> + <strong>{mix.to.name}</strong>
+          </p>
+          <div className="mix-bar">
+            <span className="mix-chip">{mix.from.name}</span>
+            <div
+              className="mix-gradient"
+              style={{
+                background: `linear-gradient(90deg, ${wheelHueToHex(mix.from.hue, 0.75, 0.55, wheelType)}, ${wheelHueToHex(mix.to.hue, 0.75, 0.55, wheelType)})`,
+              }}
+            />
+            <span className="mix-chip">{mix.to.name}</span>
+          </div>
+          <p className="mix-ratio">Proportions approx. : {mixRatioLabel(mix.ratio)}</p>
+        </section>
+      )}
     </div>
   );
 }

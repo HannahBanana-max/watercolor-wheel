@@ -16,18 +16,66 @@ export function normalizeHue(h: number): number {
   return ((h % 360) + 360) % 360;
 }
 
-export type Harmony = { label: string; hue: number };
+export type WheelType = "ryb" | "rgb";
 
-export function getHarmonies(hue: number): Harmony[] {
-  return [
-    { label: "Complémentaire", hue: normalizeHue(hue + 180) },
-    { label: "Analogue -30°", hue: normalizeHue(hue - 30) },
-    { label: "Analogue +30°", hue: normalizeHue(hue + 30) },
-    { label: "Triadique A", hue: normalizeHue(hue + 120) },
-    { label: "Triadique B", hue: normalizeHue(hue + 240) },
-    { label: "Split-comp. A", hue: normalizeHue(hue + 150) },
-    { label: "Split-comp. B", hue: normalizeHue(hue + 210) },
-  ];
+// Approximate mapping from a traditional painter's RYB hue angle to the
+// RGB/HSL hue that renders it, so primaries (red/yellow/blue) and
+// secondaries (orange/green/violet) land at the positions artists expect
+// on a traditional color wheel, while keeping fully saturated, vivid
+// swatches (rather than the duller tones a literal RYB pigment model gives).
+const RYB_TO_RGB_HUE_ANCHORS: [number, number][] = [
+  [0, 0],
+  [60, 30],
+  [120, 60],
+  [180, 120],
+  [240, 240],
+  [300, 280],
+  [360, 360],
+];
+
+function rybHueToRgbHue(rybHue: number): number {
+  const h = normalizeHue(rybHue);
+  for (let i = 0; i < RYB_TO_RGB_HUE_ANCHORS.length - 1; i++) {
+    const [a0, b0] = RYB_TO_RGB_HUE_ANCHORS[i];
+    const [a1, b1] = RYB_TO_RGB_HUE_ANCHORS[i + 1];
+    if (h >= a0 && h <= a1) {
+      const t = (h - a0) / (a1 - a0);
+      return b0 + t * (b1 - b0);
+    }
+  }
+  return h;
+}
+
+// Converts a hue on the selected wheel (RYB painter's wheel, or plain
+// RGB/light wheel) to a displayable hex color.
+export function wheelHueToHex(hue: number, s: number, l: number, wheelType: WheelType): string {
+  const rgbHue = wheelType === "ryb" ? rybHueToRgbHue(hue) : normalizeHue(hue);
+  return hslToHex({ h: rgbHue, s, l });
+}
+
+export type Harmony = { label: string; hue: number };
+export type HarmonyType = "complementary" | "analogous" | "triadic";
+
+export function getHarmonyColors(hue: number, type: HarmonyType): Harmony[] {
+  switch (type) {
+    case "complementary":
+      return [
+        { label: "Base", hue: normalizeHue(hue) },
+        { label: "Complémentaire", hue: normalizeHue(hue + 180) },
+      ];
+    case "analogous":
+      return [
+        { label: "Analogue -30°", hue: normalizeHue(hue - 30) },
+        { label: "Base", hue: normalizeHue(hue) },
+        { label: "Analogue +30°", hue: normalizeHue(hue + 30) },
+      ];
+    case "triadic":
+      return [
+        { label: "Base", hue: normalizeHue(hue) },
+        { label: "Triadique A", hue: normalizeHue(hue + 120) },
+        { label: "Triadique B", hue: normalizeHue(hue + 240) },
+      ];
+  }
 }
 
 // Traditional (subtractive, artist's) primary/secondary wheel, used for

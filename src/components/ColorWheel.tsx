@@ -1,10 +1,14 @@
 import { useCallback, useRef } from "react";
-import { hslToHex, normalizeHue } from "../lib/color";
+import { normalizeHue, wheelHueToHex, type WheelType } from "../lib/color";
+
+type Marker = { hue: number; isBase?: boolean };
 
 type Props = {
   hue: number;
   saturation: number;
   lightness: number;
+  wheelType: WheelType;
+  markers: Marker[];
   onHueChange: (hue: number) => void;
 };
 
@@ -12,7 +16,7 @@ const SIZE = 280;
 const CENTER = SIZE / 2;
 const RADIUS = SIZE / 2 - 4;
 
-export function ColorWheel({ hue, saturation, lightness, onHueChange }: Props) {
+export function ColorWheel({ hue, saturation, lightness, wheelType, markers, onHueChange }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
 
@@ -63,15 +67,16 @@ export function ColorWheel({ hue, saturation, lightness, onHueChange }: Props) {
       <path
         key={i}
         d={`M ${CENTER} ${CENTER} L ${x0} ${y0} A ${RADIUS} ${RADIUS} 0 0 1 ${x1} ${y1} Z`}
-        fill={hslToHex({ h: segHue, s: 0.75, l: 0.55 })}
+        fill={wheelHueToHex(segHue, 0.75, 0.55, wheelType)}
       />
     );
   }
 
-  const markerAngle = ((hue - 90) * Math.PI) / 180;
-  const markerR = RADIUS * 0.82;
-  const markerX = CENTER + markerR * Math.cos(markerAngle);
-  const markerY = CENTER + markerR * Math.sin(markerAngle);
+  const markerPosition = (markerHue: number, radiusRatio: number) => {
+    const angle = ((markerHue - 90) * Math.PI) / 180;
+    const r = RADIUS * radiusRatio;
+    return { x: CENTER + r * Math.cos(angle), y: CENTER + r * Math.sin(angle) };
+  };
 
   return (
     <svg
@@ -86,8 +91,28 @@ export function ColorWheel({ hue, saturation, lightness, onHueChange }: Props) {
       style={{ touchAction: "none", cursor: "pointer" }}
     >
       {segments}
-      <circle cx={CENTER} cy={CENTER} r={RADIUS * 0.4} fill={hslToHex({ h: hue, s: saturation, l: lightness })} stroke="#fff" strokeWidth={3} />
-      <circle cx={markerX} cy={markerY} r={10} fill="#fff" stroke="#2b2b2b" strokeWidth={2} />
+      <circle
+        cx={CENTER}
+        cy={CENTER}
+        r={RADIUS * 0.4}
+        fill={wheelHueToHex(hue, saturation, lightness, wheelType)}
+        stroke="#fff"
+        strokeWidth={3}
+      />
+      {markers.map((marker, i) => {
+        const { x, y } = markerPosition(marker.hue, 0.82);
+        return (
+          <circle
+            key={i}
+            cx={x}
+            cy={y}
+            r={marker.isBase ? 10 : 8}
+            fill={marker.isBase ? "#fff" : "#1c1c1e"}
+            stroke={marker.isBase ? "#1c1c1e" : "#fff"}
+            strokeWidth={2}
+          />
+        );
+      })}
     </svg>
   );
 }
