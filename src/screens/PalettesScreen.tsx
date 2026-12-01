@@ -1,11 +1,27 @@
 import { useState } from "react";
-import { randomHex, readableTextColor } from "../lib/color";
+import { randomHex, randomRampPalette, readableTextColor } from "../lib/color";
 import { nearestColorName } from "../lib/colorNames";
 
 type Swatch = { hex: string; locked: boolean };
+type SuggestedPalette = { colors: string[]; name: string };
+
+const SUGGESTION_COUNT = 6;
 
 function makeInitialPalette(): Swatch[] {
   return Array.from({ length: 5 }, () => ({ hex: randomHex(), locked: false }));
+}
+
+function nameForRamp(colors: string[]): string {
+  const first = nearestColorName(colors[0]);
+  const last = nearestColorName(colors[colors.length - 1]);
+  return first === last ? first : `${first} & ${last}`;
+}
+
+function makeSuggestions(): SuggestedPalette[] {
+  return Array.from({ length: SUGGESTION_COUNT }, () => {
+    const colors = randomRampPalette();
+    return { colors, name: nameForRamp(colors) };
+  });
 }
 
 function LockIcon({ locked }: { locked: boolean }) {
@@ -24,14 +40,20 @@ function LockIcon({ locked }: { locked: boolean }) {
 
 export function PalettesScreen() {
   const [swatches, setSwatches] = useState<Swatch[]>(makeInitialPalette);
+  const [suggestions, setSuggestions] = useState<SuggestedPalette[]>(makeSuggestions);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const generate = () => {
     setSwatches((prev) => prev.map((s) => (s.locked ? s : { ...s, hex: randomHex() })));
+    setSuggestions(makeSuggestions());
   };
 
   const toggleLock = (index: number) => {
     setSwatches((prev) => prev.map((s, i) => (i === index ? { ...s, locked: !s.locked } : s)));
+  };
+
+  const applySuggestion = (colors: string[]) => {
+    setSwatches(colors.map((hex) => ({ hex, locked: false })));
   };
 
   const copyName = async (index: number, name: string) => {
@@ -82,6 +104,27 @@ export function PalettesScreen() {
           );
         })}
       </div>
+
+      <section className="suggestions-section">
+        <h2>Autres associations</h2>
+        <div className="suggestions-grid">
+          {suggestions.map((suggestion, index) => (
+            <button
+              type="button"
+              key={index}
+              className="suggestion-card"
+              onClick={() => applySuggestion(suggestion.colors)}
+            >
+              <div className="suggestion-strip">
+                {suggestion.colors.map((hex, i) => (
+                  <div key={i} className="suggestion-swatch" style={{ background: hex }} />
+                ))}
+              </div>
+              <span className="suggestion-name">{suggestion.name}</span>
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

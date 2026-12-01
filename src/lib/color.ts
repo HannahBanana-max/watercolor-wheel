@@ -83,6 +83,28 @@ export function randomHex(): string {
   return rybToHex(h, s, l);
 }
 
+// A cohesive 5-color palette: a tonal ramp of one hue (dark to light),
+// optionally finished with a contrasting accent swatch — the kind of
+// "designed" combination used for the Palettes screen's suggestions.
+export function randomRampPalette(): string[] {
+  const baseHue = Math.random() * 360;
+  const saturation = 0.28 + Math.random() * 0.3;
+  const hasAccent = Math.random() < 0.55;
+  const rampCount = hasAccent ? 4 : 5;
+
+  const ramp = Array.from({ length: rampCount }, (_, i) => {
+    const l = 0.24 + (i * 0.6) / (rampCount - 1);
+    return rybToHex(baseHue, saturation, l);
+  });
+
+  if (hasAccent) {
+    const accentHue = normalizeHue(baseHue + 165 + Math.random() * 30);
+    ramp.push(rybToHex(accentHue, 0.45 + Math.random() * 0.25, 0.48 + Math.random() * 0.12));
+  }
+
+  return ramp;
+}
+
 // Picks black or white text for readable contrast against a given hex
 // background, using the standard relative-luminance threshold.
 export function readableTextColor(hex: string): "#000000" | "#ffffff" {
