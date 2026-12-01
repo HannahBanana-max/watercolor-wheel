@@ -4,11 +4,17 @@
   --ink-900: #211b14;
   --ink-500: #5c5345;
   --hairline-200: #e8decc;
-  --accent-green: #1e4a3d;
-  --accent-purple: #8d7eea;
-  --accent-orange: #f0672b;
-  --accent-pink: #f15ba0;
-  --accent-mint: #7ee2b8;
+  --accent-future-green: #b2ff00;
+  --accent-sky: #1aaefc;
+  --accent-violet: #8455ea;
+  --accent-yellow: #f5da1e;
+  --accent-light-pink: #f4c9e3;
+  --accent-green: #3fb24a;
+  --accent-blue: #6c8cf5;
+  --accent-orange: #f28c1e;
+  --accent-red: #f04c64;
+  --accent-forest: #257a43;
+  --accent-brown: #b88a49;
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 26px;
@@ -75,7 +81,7 @@ body {
 }
 
 .tab-bar-item.active {
-  color: var(--accent-green);
+  color: var(--accent-forest);
 }
 
 .header {
@@ -139,7 +145,7 @@ body {
 }
 
 .segmented-option.active {
-  background: var(--accent-green);
+  background: var(--accent-forest);
   color: #ffffff;
 }
 
@@ -170,7 +176,7 @@ body {
 
 .sliders-card input[type="range"] {
   width: 100%;
-  accent-color: var(--accent-green);
+  accent-color: var(--accent-forest);
 }
 
 .palette-row {
@@ -212,7 +218,7 @@ body {
 
 .generate-button {
   border: none;
-  background: var(--accent-orange);
+  background: var(--accent-future-green);
   color: var(--ink-900);
   font-family: var(--font-display);
   font-size: 0.95rem;
@@ -263,7 +269,7 @@ body {
 
 .lock-button-sm {
   border: none;
-  background: rgba(141, 126, 234, 0.16);
+  background: rgba(132, 85, 234, 0.16);
   cursor: pointer;
   width: 32px;
   height: 32px;
@@ -271,12 +277,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-purple);
+  color: var(--accent-violet);
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .lock-button-sm.active {
-  background: var(--accent-green);
+  background: var(--accent-forest);
   color: #ffffff;
 }
 
