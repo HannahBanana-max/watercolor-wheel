@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { randomHex, randomRampPalette, readableTextColor } from "../lib/color";
+import { randomHex, randomRampPalette } from "../lib/color";
 import { nearestColorName } from "../lib/colorNames";
 
 type Swatch = { hex: string; locked: boolean };
@@ -77,33 +77,33 @@ export function PalettesScreen() {
         Générer
       </button>
 
-      <div className="palette-strip">
-        {swatches.map((swatch, index) => {
-          const textColor = readableTextColor(swatch.hex);
-          const name = nearestColorName(swatch.hex);
-          return (
-            <div key={index} className="palette-column" style={{ background: swatch.hex }}>
-              <button
-                type="button"
-                className="lock-button"
-                style={{ color: textColor }}
-                onClick={() => toggleLock(index)}
-                aria-label={swatch.locked ? "Déverrouiller" : "Verrouiller"}
-              >
-                <LockIcon locked={swatch.locked} />
-              </button>
-              <button
-                type="button"
-                className="hex-button"
-                style={{ color: textColor }}
-                onClick={() => copyName(index, name)}
-              >
-                {copiedIndex === index ? "Copié !" : name}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+      <section className="main-palette-card">
+        <div className="main-palette-strip">
+          {swatches.map((swatch, index) => (
+            <div key={index} className="main-palette-swatch" style={{ background: swatch.hex }} />
+          ))}
+        </div>
+        <div className="main-palette-controls">
+          {swatches.map((swatch, index) => {
+            const name = nearestColorName(swatch.hex);
+            return (
+              <div key={index} className="main-palette-control">
+                <button
+                  type="button"
+                  className={`lock-button-sm${swatch.locked ? " active" : ""}`}
+                  onClick={() => toggleLock(index)}
+                  aria-label={swatch.locked ? "Déverrouiller" : "Verrouiller"}
+                >
+                  <LockIcon locked={swatch.locked} />
+                </button>
+                <button type="button" className="name-button-sm" onClick={() => copyName(index, name)}>
+                  {copiedIndex === index ? "Copié !" : name}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="suggestions-section">
         <h2>Autres associations</h2>
