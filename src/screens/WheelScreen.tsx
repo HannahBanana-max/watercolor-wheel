@@ -62,6 +62,7 @@ export function WheelScreen() {
             max={100}
             value={Math.round(saturation * 100)}
             onChange={(e) => setSaturation(Number(e.target.value) / 100)}
+            style={{ "--fill": `${Math.round(saturation * 100)}%` } as React.CSSProperties}
           />
         </label>
         <label>
@@ -72,6 +73,7 @@ export function WheelScreen() {
             max={95}
             value={Math.round(lightness * 100)}
             onChange={(e) => setLightness(Number(e.target.value) / 100)}
+            style={{ "--fill": `${((lightness * 100 - 5) / 90) * 100}%` } as React.CSSProperties}
           />
         </label>
       </section>
