@@ -1,13 +1,8 @@
 import { useState } from "react";
 import { ColorWheel } from "../components/ColorWheel";
 import { SegmentedControl } from "../components/SegmentedControl";
-import {
-  getHarmonyColors,
-  getMixSuggestion,
-  mixRatioLabel,
-  rybToHex,
-  type HarmonyType,
-} from "../lib/color";
+import { getHarmonyColors, rybToHex, type HarmonyType } from "../lib/color";
+import { nearestColorName } from "../lib/colorNames";
 
 const HARMONY_OPTIONS: { value: HarmonyType; label: string }[] = [
   { value: "complementary", label: "Complémentaire" },
@@ -24,7 +19,6 @@ export function WheelScreen() {
   const baseHex = rybToHex(hue, saturation, lightness);
   const harmonyColors = getHarmonyColors(hue, harmonyType);
   const markers = harmonyColors.map((h) => ({ hue: h.hue, isBase: h.label === "Base" }));
-  const mix = getMixSuggestion(hue);
 
   return (
     <div className="screen">
@@ -47,7 +41,7 @@ export function WheelScreen() {
           onHueChange={setHue}
         />
         <div className="hex-readout" style={{ background: baseHex }}>
-          <span>{baseHex}</span>
+          <span>{nearestColorName(baseHex)}</span>
         </div>
       </section>
 
@@ -83,29 +77,11 @@ export function WheelScreen() {
               <div key={h.label} className="palette-item">
                 <div className="palette-swatch" style={{ background: hex }} />
                 <span className="palette-name">{h.label}</span>
-                <span className="palette-hex">{hex}</span>
+                <span className="palette-hex">{nearestColorName(hex)}</span>
               </div>
             );
           })}
         </div>
-      </section>
-
-      <section className="mix-card">
-        <h2>Suggestion de mélange</h2>
-        <p>
-          Mélange <strong>{mix.from.name}</strong> + <strong>{mix.to.name}</strong>
-        </p>
-        <div className="mix-bar">
-          <span className="mix-chip">{mix.from.name}</span>
-          <div
-            className="mix-gradient"
-            style={{
-              background: `linear-gradient(90deg, ${rybToHex(mix.from.hue, 0.75, 0.55)}, ${rybToHex(mix.to.hue, 0.75, 0.55)})`,
-            }}
-          />
-          <span className="mix-chip">{mix.to.name}</span>
-        </div>
-        <p className="mix-ratio">Proportions approx. : {mixRatioLabel(mix.ratio)}</p>
       </section>
     </div>
   );

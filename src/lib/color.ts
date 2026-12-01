@@ -74,48 +74,6 @@ export function getHarmonyColors(hue: number, type: HarmonyType): Harmony[] {
   }
 }
 
-// Traditional (subtractive, artist's) primary/secondary wheel, used for
-// watercolor pigment mixing suggestions rather than RGB/light mixing.
-export const PIGMENT_WHEEL = [
-  { hue: 0, name: "Rouge" },
-  { hue: 30, name: "Rouge-Orangé" },
-  { hue: 60, name: "Orange" },
-  { hue: 90, name: "Jaune-Orangé" },
-  { hue: 120, name: "Jaune" },
-  { hue: 150, name: "Jaune-Vert" },
-  { hue: 180, name: "Vert" },
-  { hue: 210, name: "Bleu-Vert" },
-  { hue: 240, name: "Bleu" },
-  { hue: 270, name: "Bleu-Violet" },
-  { hue: 300, name: "Violet" },
-  { hue: 330, name: "Rouge-Violet" },
-];
-
-export type MixSuggestion = {
-  from: { name: string; hue: number };
-  to: { name: string; hue: number };
-  ratio: number; // 0 = pure "from", 1 = pure "to"
-};
-
-export function getMixSuggestion(hue: number): MixSuggestion {
-  const h = normalizeHue(hue);
-  const step = 30;
-  const lowerIndex = Math.floor(h / step) % PIGMENT_WHEEL.length;
-  const upperIndex = (lowerIndex + 1) % PIGMENT_WHEEL.length;
-  const from = PIGMENT_WHEEL[lowerIndex];
-  const to = PIGMENT_WHEEL[upperIndex];
-  const ratio = (h - lowerIndex * step) / step;
-  return { from, to, ratio };
-}
-
-export function mixRatioLabel(ratio: number): string {
-  const toPct = Math.round(ratio * 100);
-  const fromPct = 100 - toPct;
-  if (fromPct >= 95) return "quasiment pur";
-  if (toPct >= 95) return "quasiment pur";
-  return `${fromPct}% / ${toPct}%`;
-}
-
 // A random color on the painter's (RYB) wheel, in a range that stays
 // visually pleasant (avoids near-black/near-white and washed-out grays).
 export function randomHex(): string {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { randomHex, readableTextColor } from "../lib/color";
+import { nearestColorName } from "../lib/colorNames";
 
 type Swatch = { hex: string; locked: boolean };
 
@@ -33,11 +34,11 @@ export function PalettesScreen() {
     setSwatches((prev) => prev.map((s, i) => (i === index ? { ...s, locked: !s.locked } : s)));
   };
 
-  const copyHex = async (index: number, hex: string) => {
+  const copyName = async (index: number, name: string) => {
     try {
-      await navigator.clipboard.writeText(hex);
+      await navigator.clipboard.writeText(name);
     } catch {
-      // Clipboard API unavailable (e.g. insecure context); the hex is still visible to copy by hand.
+      // Clipboard API unavailable (e.g. insecure context); the name is still visible to copy by hand.
     }
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex((current) => (current === index ? null : current)), 1200);
@@ -57,6 +58,7 @@ export function PalettesScreen() {
       <div className="palette-strip">
         {swatches.map((swatch, index) => {
           const textColor = readableTextColor(swatch.hex);
+          const name = nearestColorName(swatch.hex);
           return (
             <div key={index} className="palette-column" style={{ background: swatch.hex }}>
               <button
@@ -72,9 +74,9 @@ export function PalettesScreen() {
                 type="button"
                 className="hex-button"
                 style={{ color: textColor }}
-                onClick={() => copyHex(index, swatch.hex)}
+                onClick={() => copyName(index, name)}
               >
-                {copiedIndex === index ? "Copié !" : swatch.hex}
+                {copiedIndex === index ? "Copié !" : name}
               </button>
             </div>
           );
