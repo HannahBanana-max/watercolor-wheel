@@ -184,7 +184,52 @@ body {
 
 .sliders-card input[type="range"] {
   width: 100%;
+  height: 24px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
   accent-color: var(--accent-sky);
+}
+
+.sliders-card input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-200);
+  box-shadow: inset 0 0 0 1px var(--hairline-200);
+}
+
+.sliders-card input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent-sky);
+  box-shadow: var(--shadow-card);
+}
+
+.sliders-card input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-200);
+  box-shadow: inset 0 0 0 1px var(--hairline-200);
+}
+
+.sliders-card input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-sky);
+}
+
+.sliders-card input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-sky);
+  box-shadow: var(--shadow-card);
 }
 
 .palette-row {
