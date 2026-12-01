@@ -39,10 +39,6 @@ export function WheelScreen() {
           markers={markers}
           onHueChange={setHue}
         />
-      </section>
-
-      <section className="palette-card">
-        <h2>Palette de la roue</h2>
         <div className="palette-row">
           {harmonyColors.map((h) => {
             const hex = rybToHex(h.hue, saturation, lightness);
