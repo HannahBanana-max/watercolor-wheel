@@ -105,6 +105,36 @@ export function randomRampPalette(): string[] {
   return ramp;
 }
 
+export type MixEntry = { hue: number; sat: number; light: number };
+
+// Mixes colors the way paint does: hues are averaged circularly in RYB
+// space (red+yellow -> orange, not a blended RGB grey), and the length of
+// that circular average naturally shrinks toward 0 when the mixed hues
+// conflict (e.g. two near-complementary colors) — reused as a desaturation
+// factor, since mixing near-opposite pigments is exactly what produces
+// muddy, grey-brown paint.
+export function mixRYB(entries: MixEntry[], weights: number[]): MixEntry {
+  let sumX = 0;
+  let sumY = 0;
+  let sumS = 0;
+  let sumL = 0;
+  entries.forEach((e, i) => {
+    const rad = (e.hue * Math.PI) / 180;
+    sumX += weights[i] * Math.cos(rad);
+    sumY += weights[i] * Math.sin(rad);
+    sumS += weights[i] * e.sat;
+    sumL += weights[i] * e.light;
+  });
+  // resultHue stays in RYB-hue space (same domain as the inputs), so it must
+  // be run back through rybToHex, not hslToHex, to render it.
+  const resultHue = normalizeHue((Math.atan2(sumY, sumX) * 180) / Math.PI);
+  const resultantLength = Math.min(1, Math.sqrt(sumX * sumX + sumY * sumY));
+  const muddiness = 1 - resultantLength;
+  const finalSat = sumS * (0.25 + 0.75 * resultantLength);
+  const finalLight = sumL * (1 - muddiness * 0.18);
+  return { hue: resultHue, sat: finalSat, light: finalLight };
+}
+
 // Picks black or white text for readable contrast against a given hex
 // background, using the standard relative-luminance threshold.
 export function readableTextColor(hex: string): "#000000" | "#ffffff" {

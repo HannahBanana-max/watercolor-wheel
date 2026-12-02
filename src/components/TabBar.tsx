@@ -1,4 +1,4 @@
-export type Tab = "wheel" | "palettes";
+export type Tab = "wheel" | "mixer" | "palettes";
 
 type Props = {
   active: Tab;
@@ -10,6 +10,16 @@ function WheelIcon({ active }: { active: boolean }) {
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <circle cx="12" cy="12" r="9" stroke={active ? "#8455ea" : "#5c5345"} strokeWidth="1.8" />
       <circle cx="12" cy="12" r="3" fill={active ? "#8455ea" : "#5c5345"} />
+    </svg>
+  );
+}
+
+function MixerIcon({ active }: { active: boolean }) {
+  const color = active ? "#8455ea" : "#5c5345";
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <circle cx="9" cy="9" r="5.5" fill={color} opacity="0.55" />
+      <circle cx="15" cy="15" r="5.5" fill={color} />
     </svg>
   );
 }
@@ -37,6 +47,15 @@ export function TabBar({ active, onChange }: Props) {
         aria-current={active === "wheel" ? "page" : undefined}
       >
         <WheelIcon active={active === "wheel"} />
+      </button>
+      <button
+        type="button"
+        className={`tab-bar-item${active === "mixer" ? " active" : ""}`}
+        onClick={() => onChange("mixer")}
+        aria-label="Mélangeur"
+        aria-current={active === "mixer" ? "page" : undefined}
+      >
+        <MixerIcon active={active === "mixer"} />
       </button>
       <button
         type="button"
