@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { randomHex, randomRampPalette } from "../lib/color";
 import { nearestColorName } from "../lib/colorNames";
-import { SegmentedControl } from "../components/SegmentedControl";
-import { RENDER_STYLE_OPTIONS, type RenderStyle } from "../lib/renderStyle";
 
 type Swatch = { hex: string; locked: boolean };
 type SuggestedPalette = { colors: string[]; name: string };
@@ -40,13 +38,7 @@ function LockIcon({ locked }: { locked: boolean }) {
   );
 }
 
-type Props = {
-  renderStyle: RenderStyle;
-  onRenderStyleChange: (style: RenderStyle) => void;
-};
-
-export function PalettesScreen({ renderStyle, onRenderStyleChange }: Props) {
-  const isWatercolor = renderStyle === "watercolor";
+export function PalettesScreen() {
   const [swatches, setSwatches] = useState<Swatch[]>(makeInitialPalette);
   const [suggestions, setSuggestions] = useState<SuggestedPalette[]>(makeSuggestions);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -81,11 +73,6 @@ export function PalettesScreen({ renderStyle, onRenderStyleChange }: Props) {
         <p className="subtitle">Génère des palettes de couleurs, verrouille tes coups de cœur</p>
       </header>
 
-      <section className="control-card">
-        <span className="control-label">Rendu</span>
-        <SegmentedControl options={RENDER_STYLE_OPTIONS} value={renderStyle} onChange={onRenderStyleChange} />
-      </section>
-
       <button type="button" className="generate-button" onClick={generate}>
         Générer
       </button>
@@ -93,11 +80,7 @@ export function PalettesScreen({ renderStyle, onRenderStyleChange }: Props) {
       <section className="main-palette-card">
         <div className="main-palette-strip">
           {swatches.map((swatch, index) => (
-            <div
-              key={index}
-              className={`main-palette-swatch${isWatercolor ? " watercolor-swatch" : ""}`}
-              style={{ backgroundColor: swatch.hex }}
-            />
+            <div key={index} className="main-palette-swatch" style={{ background: swatch.hex }} />
           ))}
         </div>
         <div className="main-palette-controls">
@@ -134,11 +117,7 @@ export function PalettesScreen({ renderStyle, onRenderStyleChange }: Props) {
             >
               <div className="suggestion-strip">
                 {suggestion.colors.map((hex, i) => (
-                  <div
-                    key={i}
-                    className={`suggestion-swatch${isWatercolor ? " watercolor-swatch" : ""}`}
-                    style={{ backgroundColor: hex }}
-                  />
+                  <div key={i} className="suggestion-swatch" style={{ background: hex }} />
                 ))}
               </div>
               <span className="suggestion-name">{suggestion.name}</span>
