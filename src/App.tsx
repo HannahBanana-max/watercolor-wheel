@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { TabBar, type Tab } from "./components/TabBar";
-import { WatercolorFilters } from "./components/WatercolorFilters";
 import { WheelScreen } from "./screens/WheelScreen";
 import { PalettesScreen } from "./screens/PalettesScreen";
 import type { RenderStyle } from "./lib/renderStyle";
@@ -12,7 +11,6 @@ function App() {
 
   return (
     <div className="app">
-      <WatercolorFilters />
       {tab === "wheel" ? (
         <WheelScreen renderStyle={renderStyle} onRenderStyleChange={setRenderStyle} />
       ) : (

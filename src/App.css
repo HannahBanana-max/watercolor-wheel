@@ -409,22 +409,14 @@ body {
 .watercolor-swatch {
   position: relative;
   overflow: hidden;
-  filter: url(#watercolor-wobble-soft);
-}
-
-.watercolor-swatch.blob {
-  filter: url(#watercolor-wobble);
 }
 
 .watercolor-swatch::before {
   content: "";
   position: absolute;
-  inset: -2%;
-  /* Pigment migrates to the edges as a wash dries: darker, more saturated rim,
-     a lighter "bloom" pooled off-centre rather than a flat tint. */
-  background: radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(0, 0, 0, 0.4) 100%),
-    radial-gradient(ellipse at 32% 28%, rgba(255, 255, 255, 0.4), transparent 45%),
-    radial-gradient(ellipse at 70% 75%, rgba(0, 0, 0, 0.18), transparent 50%);
+  inset: 0;
+  background: radial-gradient(ellipse at 28% 22%, rgba(255, 255, 255, 0.32), transparent 55%),
+    radial-gradient(ellipse at 78% 82%, rgba(0, 0, 0, 0.16), transparent 60%);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -432,11 +424,11 @@ body {
 .watercolor-swatch::after {
   content: "";
   position: absolute;
-  inset: -2%;
+  inset: 0;
   background-image: var(--paper-grain);
-  background-size: 110px 110px;
+  background-size: 160px 160px;
   mix-blend-mode: multiply;
-  opacity: 0.4;
+  opacity: 0.2;
   pointer-events: none;
 }
 
