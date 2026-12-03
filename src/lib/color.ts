@@ -1,3 +1,5 @@
+import { nearestColorName } from "./colorNames";
+
 export type HSL = { h: number; s: number; l: number };
 
 export function hslToHex({ h, s, l }: HSL): string {
@@ -133,6 +135,103 @@ export function mixRYB(entries: MixEntry[], weights: number[]): MixEntry {
   const finalSat = sumS * (0.25 + 0.75 * resultantLength);
   const finalLight = sumL * (1 - muddiness * 0.18);
   return { hue: resultHue, sat: finalSat, light: finalLight };
+}
+
+// ---- Reverse mixer: given a target color, find two "paint" hues + a
+// proportion whose RYB mix comes closest to it. ----
+
+const CANDIDATE_HUES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+const MIN_HUE_GAP = 60; // degrees apart, so the two ingredients read as distinct colors
+const MIN_GAP_FROM_TARGET = 35; // degrees — forbids picking the target color itself as an ingredient
+// Ingredients always mix at a fixed vivid saturation, never a pre-greyed
+// one — a muddy/grey/pastel target is reached through hue conflict
+// (muddiness), not by naming two already-grey candidates the same thing.
+const INGREDIENT_SAT = 0.78;
+
+export type MixRecipe = { hueA: number; hueB: number; weight: number; mixedHex: string; distance: number };
+
+function circularGap(a: number, b: number): number {
+  const d = Math.abs(normalizeHue(a) - normalizeHue(b));
+  return Math.min(d, 360 - d);
+}
+
+function rgbDistance(hexA: string, hexB: string): number {
+  const a = [parseInt(hexA.slice(1, 3), 16), parseInt(hexA.slice(3, 5), 16), parseInt(hexA.slice(5, 7), 16)];
+  const b = [parseInt(hexB.slice(1, 3), 16), parseInt(hexB.slice(3, 5), 16), parseInt(hexB.slice(5, 7), 16)];
+  return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
+}
+
+function searchRecipe(
+  targetHex: string,
+  s: number,
+  l: number,
+  pairAllowed: (hueA: number, hueB: number) => boolean
+): MixRecipe | null {
+  let best: MixRecipe | null = null;
+  for (let i = 0; i < CANDIDATE_HUES.length; i++) {
+    for (let j = i + 1; j < CANDIDATE_HUES.length; j++) {
+      const hueA = CANDIDATE_HUES[i];
+      const hueB = CANDIDATE_HUES[j];
+      if (!pairAllowed(hueA, hueB)) continue;
+      for (let w = 0.1; w <= 0.9; w += 0.05) {
+        const mixed = mixRYB(
+          [
+            { hue: hueA, sat: s, light: l },
+            { hue: hueB, sat: s, light: l },
+          ],
+          [w, 1 - w]
+        );
+        const mixedHex = rybToHex(mixed.hue, mixed.sat, mixed.light);
+        const distance = rgbDistance(mixedHex, targetHex);
+        if (!best || distance < best.distance) {
+          best = { hueA, hueB, weight: w, mixedHex, distance };
+        }
+      }
+    }
+  }
+  return best;
+}
+
+// Finds the pair of "paint" hues (from a fixed wheel of 12 candidates) and
+// the proportion whose RYB mix comes closest to a target color. Retries
+// with progressively looser rules so it never returns two ingredients
+// that read as the same color as each other or as the target itself.
+export function findMixRecipe(targetHue: number, targetSat: number, targetLight: number): MixRecipe {
+  const targetHex = rybToHex(targetHue, targetSat, targetLight);
+  const targetName = nearestColorName(targetHex);
+  const s = INGREDIENT_SAT;
+  const l = targetLight;
+  const nameOf = (h: number) => nearestColorName(rybToHex(h, s, l));
+
+  // Tier 1 (strict): far enough from each other, far enough from the
+  // target, and distinctly named from the target AND from each other.
+  let best = searchRecipe(targetHex, s, l, (hueA, hueB) => {
+    if (circularGap(hueA, hueB) < MIN_HUE_GAP) return false;
+    if (circularGap(hueA, targetHue) < MIN_GAP_FROM_TARGET) return false;
+    if (circularGap(hueB, targetHue) < MIN_GAP_FROM_TARGET) return false;
+    const nameA = nameOf(hueA);
+    const nameB = nameOf(hueB);
+    return nameA !== targetName && nameB !== targetName && nameA !== nameB;
+  });
+
+  // Tier 2: drop the "far enough from target" rule.
+  if (!best) {
+    best = searchRecipe(targetHex, s, l, (hueA, hueB) => {
+      if (circularGap(hueA, hueB) < MIN_HUE_GAP) return false;
+      const nameA = nameOf(hueA);
+      const nameB = nameOf(hueB);
+      return nameA !== targetName && nameB !== targetName && nameA !== nameB;
+    });
+  }
+
+  // Tier 3 (last resort): only require the two ingredients aren't the same hue.
+  if (!best) {
+    best = searchRecipe(targetHex, s, l, (hueA, hueB) => circularGap(hueA, hueB) > 0);
+  }
+
+  // Unreachable with 12 evenly-spaced candidates and MIN_HUE_GAP <= 180,
+  // but keeps the return type non-nullable for callers.
+  return best as MixRecipe;
 }
 
 // Picks black or white text for readable contrast against a given hex

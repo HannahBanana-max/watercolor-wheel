@@ -1,4 +1,4 @@
-export type Tab = "wheel" | "mixer" | "palettes";
+export type Tab = "wheel" | "mixer" | "reverseMixer" | "palettes";
 
 type Props = {
   active: Tab;
@@ -20,6 +20,16 @@ function MixerIcon({ active }: { active: boolean }) {
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <circle cx="9" cy="9" r="5.5" fill={color} opacity="0.55" />
       <circle cx="15" cy="15" r="5.5" fill={color} />
+    </svg>
+  );
+}
+
+function ReverseMixerIcon({ active }: { active: boolean }) {
+  const color = active ? "#8455ea" : "#5c5345";
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="9" r="5.5" fill={color} />
+      <path d="M7 15.5 L17 15.5 L12 20.5 Z" fill={color} opacity="0.55" />
     </svg>
   );
 }
@@ -56,6 +66,15 @@ export function TabBar({ active, onChange }: Props) {
         aria-current={active === "mixer" ? "page" : undefined}
       >
         <MixerIcon active={active === "mixer"} />
+      </button>
+      <button
+        type="button"
+        className={`tab-bar-item${active === "reverseMixer" ? " active" : ""}`}
+        onClick={() => onChange("reverseMixer")}
+        aria-label="Mélangeur inversé"
+        aria-current={active === "reverseMixer" ? "page" : undefined}
+      >
+        <ReverseMixerIcon active={active === "reverseMixer"} />
       </button>
       <button
         type="button"
